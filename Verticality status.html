@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Verticality Network – Live Status</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #020617;
+      --card: #0b1120;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59,130,246,0.15);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, rgba(59,130,246,0.25), transparent 60%), #020617;
+      color: var(--text);
+      font-family: var(--font);
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .header {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(148,163,184,0.25);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #3b82f6, #1e3a8a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .header-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .header-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(148,163,184,0.25);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.4);
+      font-size: 0.85rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--muted);
+    }
+
+    .dot.online {
+      background: var(--success);
+      box-shadow: 0 0 10px rgba(34,197,94,0.6);
+    }
+
+    .dot.offline {
+      background: var(--danger);
+      box-shadow: 0 0 10px rgba(239,68,68,0.6);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.03);
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.25);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .players-box {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(148,163,184,0.25);
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .player {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(148,163,184,0.15);
+    }
+
+    .player:last-child {
+      border-bottom: none;
+    }
+
+    .player img {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+    }
+
+    .player a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .player a:hover {
+      color: var(--accent);
+    }
+
+    .motd {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed rgba(148,163,184,0.25);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .refresh-btn {
+      margin-top: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .refresh-btn:hover {
+      background: rgba(59,130,246,0.25);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="logo">V</div>
+    <div class="header-text">
+      <div class="header-title">Verticality Network</div>
+      <div class="header-sub">Fő szerver státusz – valós időben</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <strong>play.verticality.hu</strong><br>
+        <span style="color: var(--muted); font-size: 0.85rem;">Minecraft szerver</span>
+      </div>
+
+      <div class="status-pill">
+        <span id="status-dot" class="dot"></span>
+        <span id="status-text">Lekérdezés...</span>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="stat-label">Játékosok</div>
+        <div id="players" class="stat-value">– / –</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Verzió</div>
+        <div id="version" class="stat-value">1.21.11</div>
+      </div>
+    </div>
+
+    <div id="motd" class="motd">MOTD betöltése...</div>
+
+    <div id="players-box" class="players-box">
+      <div style="color: var(--muted);">Játékoslista betöltése...</div>
+    </div>
+
+    <button id="refresh" class="refresh-btn">Frissítés most</button>
+  </div>
+</div>
+
+<script>
+const SERVER = "play.verticality.hu";
+const API = "https://api.mcsrvstat.us/3/" + SERVER;
+
+const dot = document.getElementById("status-dot");
+const statusText = document.getElementById("status-text");
+const playersEl = document.getElementById("players");
+const versionEl = document.getElementById("version");
+const motdEl = document.getElementById("motd");
+const playersBox = document.getElementById("players-box");
+
+async function loadStatus() {
+  statusText.textContent = "Lekérdezés...";
+  dot.classList.remove("online", "offline");
+
+  try {
+    const res = await fetch(API + "?t=" + Date.now());
+    const data = await res.json();
+
+    if (!data.online) {
+      dot.classList.add("offline");
+      statusText.textContent = "Offline";
+      playersEl.textContent = "0 / ?";
+      playersBox.innerHTML = "<div style='color: var(--muted);'>A szerver offline.</div>";
+      return;
+    }
+
+    dot.classList.add("online");
+    statusText.textContent = "Online";
+
+    playersEl.textContent = `${data.players.online} / ${data.players.max}`;
+    versionEl.textContent = "1.21.11";
+
+    motdEl.textContent = data.motd?.clean?.join(" ") || "Nincs MOTD.";
+
+    if (data.players.list && data.players.list.length > 0) {
+      playersBox.innerHTML = "";
+
+      data.players.list.forEach(p => {
+        const name = p.name;
+        const avatar = `https://mc-heads.net/avatar/${name}/32`;
+        const namemc = `https://namemc.com/profile/${name}`;
+
+        playersBox.innerHTML += `
+          <div class="player">
+            <img src="${avatar}">
+            <a href="${namemc}" target="_blank">${name}</a>
+          </div>
+        `;
+      });
+
+    } else if (data.players.online > 0) {
+      playersBox.innerHTML = "<div style='color: var(--muted);'>A szerveren a játékos nevek el vannak rejtve.</div>";
+    } else {
+      playersBox.innerHTML = "<div style='color: var(--muted);'>Nincs fent játékos.</div>";
+    }
+
+  } catch (e) {
+    dot.classList.add("offline");
+    statusText.textContent = "Hiba";
+    playersBox.innerHTML = "<div style='color: var(--muted);'>Nem sikerült lekérdezni az adatokat.</div>";
+  }
+}
+
+document.getElementById("refresh").onclick = loadStatus;
+
+loadStatus();
+setInterval(loadStatus, 5000);
+</script>
+
+</body>
+</html>
